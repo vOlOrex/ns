@@ -753,6 +753,10 @@ local function config_of(item_id)
 
 	local category = Constants.category_by_id_type[config.Index.IdType]
 
+	if category == "Physical" and config.Economy and config.Economy.IsPremiumRandomItem then
+		category = "Skins"
+	end
+
 	return category and config or nil, category
 end
 
@@ -791,11 +795,28 @@ local function each_name(config, visit)
 	end
 end
 
+local mutation_tokens = {
+	Werewolf = "Mutated-Werewolf",
+	Fiend = "Mutated-Fiend",
+	Hellfire = "Mutated-Hellfire-Gas",
+	Empyrean = "Mutated-Empyrean-Kitsune",
+}
+
+local function mutation_base(name)
+	return name and name:match("(%a+)%s*%(%a+%)")
+end
+
 local function token_of(item_id)
 	local config, category = config_of(item_id)
 
 	if not config then
 		return nil
+	end
+
+	local mutated = mutation_tokens[mutation_base(config.Display.Name) or mutation_base(config.Index.StorageKey)]
+
+	if mutated then
+		return mutated
 	end
 
 	local primary
@@ -1120,11 +1141,11 @@ local Cap = {
 }
 
 local mirrored_props = {
-	BasePart = { "Color", "Material", "MaterialVariant", "CastShadow", "Transparency", "Reflectance", "Size" },
+	BasePart = { "Color", "Material", "MaterialVariant", "CastShadow", "Reflectance", "Size" },
 	MeshPart = { "TextureID" },
 	SurfaceAppearance = { "Color" },
 	SpecialMesh = { "MeshId", "TextureId", "Scale", "Offset", "VertexColor" },
-	Decal = { "Texture", "Color3", "Transparency" },
+	Decal = { "Texture", "Color3" },
 	Shirt = { "ShirtTemplate" },
 	Pants = { "PantsTemplate" },
 	Attachment = { "CFrame" },
